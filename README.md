@@ -33,7 +33,7 @@ uv sync
 
 Already cloned without `--recurse-submodules`? Run `git submodule update --init`.
 
-The submodule in `third_party/state-estimation-simulations` is **pinned to a commit**. The GIFs were generated at earlier pins; the last bump (`406d5c4` to `95cf6db`) does not change what the script renders, so they were not regenerated. To bump it: `git submodule update --remote third_party/state-estimation-simulations`, regenerate the eleven simulation GIFs if their motion changed, and commit the new pin together with them. The study guide's experiments run inside that folder (it has its own `pyproject.toml`).
+The submodule in `third_party/state-estimation-simulations` is **pinned to a commit**. The GIFs were generated at earlier pins; the bumps since then (`406d5c4` to `9eaed7c`) do not change what the script renders, so they were not regenerated. To bump it: `git submodule update --remote third_party/state-estimation-simulations`, regenerate the eleven simulation GIFs if their motion changed, and commit the new pin together with them. The study guide's experiments run inside that folder (it has its own `pyproject.toml`).
 
 ## Regenerate the GIFs
 

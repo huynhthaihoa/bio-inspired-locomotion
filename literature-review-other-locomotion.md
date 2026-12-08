@@ -20,18 +20,20 @@ Searched `README.md` and `docs/` on 2026-10-19.
 | --- | --- | --- |
 | Bouncing point mass, tumbling rigid body (saltation, invariant saltation), inchworm (zero-velocity update, ZUPT; zero angular-rate update, ZARU, in that doc's §5), friction-anisotropic crawler, hexapod (planar leg odometry; 3D contact-aided invariant extended Kalman filter (InEKF)) | Snake (biological example of anisotropic friction, `friction_anisotropic_ekf.md`), quadruped (one mention and one reference, `hexapod_gait_ekf.md`), compliant ankles (a reference) | Biped, hopping, swimming, flapping flight, perching, wheel-legged, adhesive climbing, central pattern generator (CPG) / gait-phase estimation |
 
-**Update 2026-11-05:** since this search the repo added `gait_phase_ekf.md` (gait-phase estimation, 2026-10-24, §4) and six docs for CTU lab robots (§3), named here without links until they are pushed:
+**Update 2026-11-05:** since this search the repo added `gait_phase_ekf.md` (gait-phase estimation, 2026-10-24, §4) and six docs for CTU lab robots (§3):
 
 | Doc | Robot | What it adds |
 | --- | --- | --- |
-| `hexapod_joint_kinematics_inekf.md` | HEBI Daisy | Joint encoders and joint offsets in the contact InEKF |
-| `gait_phase_torque_ekf.md` | HEBI joints (torque sensing) | A torque-based contact detector next to the position-error one |
-| `hexapod_redundant_leg_inekf.md` | HAntR (4 joints per leg) | Which joint offsets a walking hexapod can learn |
-| `hexapod_camera_fusion_inekf.md` | DARPA Sub-T hexapod, SCARAB (Intel RealSense T265) | Leg odometry plus a drifting tracking-camera pose |
-| `skid_steer_odometry_ekf.md` | Husky | Skid-steer wheel odometry with slip as a filter state (wheeled, not wheel-legged) |
-| `magnetic_inchworm_odometry_ekf.md` | MinchW | A magnetic climbing inchworm whose holding pad slides on a wall |
+| [`hexapod_joint_kinematics_inekf.md`](https://github.com/huynhthaihoa/state-estimation-simulations/blob/main/docs/filtering/hexapod_joint_kinematics_inekf.md) | HEBI Daisy | Joint encoders and joint offsets in the contact InEKF |
+| [`gait_phase_torque_ekf.md`](https://github.com/huynhthaihoa/state-estimation-simulations/blob/main/docs/filtering/gait_phase_torque_ekf.md) | HEBI joints (torque sensing) | A torque-based contact detector next to the position-error one |
+| [`hexapod_redundant_leg_inekf.md`](https://github.com/huynhthaihoa/state-estimation-simulations/blob/main/docs/filtering/hexapod_redundant_leg_inekf.md) | HAntR (4 joints per leg) | Which joint offsets a walking hexapod can learn |
+| [`hexapod_camera_fusion_inekf.md`](https://github.com/huynhthaihoa/state-estimation-simulations/blob/main/docs/filtering/hexapod_camera_fusion_inekf.md) | DARPA Sub-T hexapod, SCARAB (Intel RealSense T265) | Leg odometry plus a drifting tracking-camera pose; also what a late camera reading costs (§5 of that doc) |
+| [`skid_steer_odometry_ekf.md`](https://github.com/huynhthaihoa/state-estimation-simulations/blob/main/docs/filtering/skid_steer_odometry_ekf.md) | Husky | Skid-steer wheel odometry with slip as a filter state (wheeled, not wheel-legged) |
+| [`magnetic_inchworm_odometry_ekf.md`](https://github.com/huynhthaihoa/state-estimation-simulations/blob/main/docs/filtering/magnetic_inchworm_odometry_ekf.md) | MinchW | A magnetic climbing inchworm whose holding pad slides on a wall |
 
-Magnetic wall climbing is now covered; adhesive (gecko-style) climbing and the other types in the right column still are not.
+**Update 2026-12-08:** the repo also added [`inchworm_slip_imm.md`](https://github.com/huynhthaihoa/state-estimation-simulations/blob/main/docs/filtering/inchworm_slip_imm.md), which extends the inchworm slip gate (§4) with an interacting multiple model (IMM) filter: it keeps a probability that the body is still instead of a yes/no gate.
+
+Magnetic wall climbing is now covered; so is gait-phase estimation. Adhesive (gecko-style) climbing and the other types in the right column still are not.
 
 ## 1. Summary
 
@@ -42,7 +44,7 @@ Magnetic wall climbing is now covered; adhesive (gecko-style) climbing and the o
 | Wheel-legged | Yes: mode-switching filter bank (interacting multiple model Kalman filter (IMM-KF) + error-state Kalman filter (ESKF)) | read (abstract) | Medium: new "which sensor per mode" question |
 | Snake | Yes: extended Kalman filter (EKF) in a virtual-chassis frame | read (abstract) | Medium: different core problem (shape vs body motion) |
 | Flapping flight | Yes: separating wingbeat oscillation from slow state | read (abstract, preprint) | Medium: periodic disturbance, no contact |
-| CPG / gait phase | Partly: CPG as phase estimator (robot); EKF gait phase (prosthesis) | read / snippet | Medium: fills the inchworm doc's "known schedule" gap |
+| CPG / gait phase | Partly: CPG as phase estimator (robot); EKF gait phase (prosthesis) | read / read (abstract) | Medium: fills the inchworm doc's "known schedule" gap |
 | Swimming (fish) | Thin: tail-beat disturbance described, not modeled in a filter | snippet | Weak |
 | Perching | Thin: contact described as a hybrid change; no estimator found | snippet | Weak |
 | Adhesive climbing | None found: only detachment control | snippet | Weak |
@@ -134,6 +136,13 @@ First statement, written during the brainstorm: "The question is always what the
 
 **Open questions:** how is the mode probability (IMM) related to this repo's per-foot χ² gating?
 
+**Partly answered (2026-12-08)** by [`inchworm_slip_imm.md`](https://github.com/huynhthaihoa/state-estimation-simulations/blob/main/docs/filtering/inchworm_slip_imm.md), on a 1D inchworm toy with a threshold gate on the pad reading, not on the hexapod's χ² gate:
+- With a precise pad sensor, the schedule-aware IMM flags more slip ticks than the gate (86% vs 75%) and is consistent during slip (NEES 1.94, where 2 is expected; schedule plus gate: 3.56). Fusing the pad reading directly is equally consistent (1.95).
+- With a noisier pad sensor (2 mm instead of 0.5 mm), the IMM becomes overconfident during slip (4.27), while direct fusion stays consistent (2.02).
+- Without a pad sensor, it misses most of the slip.
+
+Still open: the same comparison with the per-foot χ² gate, and for wheel and leg modes.
+
 ### 2.4 Snake robots
 
 **Intuition:** The robot moves by wiggling its body shape. It has no feet and no contact switch.
@@ -178,9 +187,9 @@ First statement, written during the brainstorm: "The question is always what the
 **Sources**
 - Szadkowski, R., Prágr, M., & Faigl, J. (2021). *Self-Learning Event Mistiming Detector Based on Central Pattern Generator*. Frontiers in Neurorobotics, 15. doi:10.3389/fnbot.2021.629652. **read (full text, first ~97%)**.
   - Hexapod robot. "If the CPG is synchronized to the sensory signals, the CPG acts as an estimator of the sensory phase." A mistiming is flagged when "the phase error accumulated over one gait cycle exceeds a given threshold"; detections trigger an elevator reflex and a search reflex. The authors say direct use of the CPG as an estimator is uncommon.
-- Thatte, N., Shah, T., & Geyer, H. (2019). *Robust and Adaptive Lower Limb Prosthesis Stance Control via Extended Kalman Filter-Based Gait Phase Estimation*. IEEE RA-L, 4(4), 3129-3136. doi:10.1109/LRA.2019.2924841. **snippet**. EKF on joint angle and velocity estimates a continuous phase (0 at heel strike, 1 at toe-off); more robust than threshold-based event detection. **Prosthesis, not a robot.**
+- Thatte, N., Shah, T., & Geyer, H. (2019). *Robust and Adaptive Lower Limb Prosthesis Stance Control via Extended Kalman Filter-Based Gait Phase Estimation*. IEEE RA-L, 4(4), 3129-3136. doi:10.1109/LRA.2019.2924841. **read (abstract)**. EKF on joint angle and velocity estimates a continuous phase (0 at heel strike, 1 at toe-off); more robust than threshold-based event detection. **Prosthesis, not a robot.**
 
-**Gap:** no paper found that combines a CPG with a Kalman filter on a legged robot. Next search: "adaptive oscillator phase estimation quadruped Kalman".
+**Gap:** no paper found that combines a CPG with a Kalman filter on a legged robot. A targeted adaptive-oscillator search on 2026-10-24 did not find one either (§5).
 
 ### 2.7 Swimming (robotic fish)
 
@@ -228,7 +237,9 @@ First statement, written during the brainstorm: "The question is always what the
 
 **Gap:** no state-estimation paper for adhesive climbers found. A related general result (legged robots, not climbing): foot-slip level correlates with InEKF error, Pearson r ≈ 0.68 (Lee & Kim 2026, arXiv 2601.18569, **read**, §II-B).
 
-**Update 2026-11-05:** one localization paper for a wall-climbing robot turned up while writing `magnetic_inchworm_odometry_ekf.md`: Zhang, Huang & Sun (2022), a robot on cylinder-shaped steel localized with an IMU and a fixed RGB-D camera, with two EKFs for attitude (**read (abstract)**; the abstract does not say how the robot adheres). The CTU MinchW magnetic climber is now simulated (§3.1).
+**Update 2026-11-05:** one localization paper for a wall-climbing robot turned up while writing `magnetic_inchworm_odometry_ekf.md`: Zhang, Huang & Sun (2022), a robot on cylinder-shaped steel localized with an IMU and a fixed RGB-D camera, with two EKFs for attitude. The CTU MinchW magnetic climber is now simulated (§3.1).
+
+**Update 2026-12-08:** details of Zhang et al., as recorded in [`magnetic_inchworm_odometry_ekf.md`](https://github.com/huynhthaihoa/state-estimation-simulations/blob/main/docs/filtering/magnetic_inchworm_odometry_ekf.md) (ref. 4, with section numbers): the robot is wheeled and held by permanent magnets, so it is not an adhesive climber and the gap above stands. Position comes from the fixed camera (Kinect V2, 8 Hz). Attitude comes from the IMU through the two EKFs, one corrected by gravity and one by the chassis normal seen by the camera; magnetic interference makes a magnetometer heading correction unusable. Maximum errors on the first two test paths: 0.017 m in position and under 3.1° in heading.
 
 ## 3. Real robots for types the repo already covers: CTU Computational Robotics Lab
 
@@ -304,9 +315,7 @@ Not relevant to switched locomotion, or too little documented (pages read throug
 | 6 | Wheel-legged | Wheeled (Husky, Hunter SE) and legged robots on the index, no wheel-legged one found. The Husky's wheel odometry is now `skid_steer_odometry_ekf.md` (wheeled only). | New "which sensor per mode" question (§2.3). | Low |
 | — | Flapping, fish, perching, climbing | None at the lab, apart from the magnetic climber MinchW (now simulated, §3.1); its fixed-wing UAVs are not flapping (**inference** from names only, §3.3). | Thin or no estimation literature. | Dropped |
 
-**Before writing #1:** read Faigl & Čížek (2019) for the detector's timing behavior, and run the adaptive-oscillator search (both in §5).
-
-Not a new doc but an extension of `inchworm_zupt_ekf.md` / `inchworm_zupt_zaru_ekf.py`: add anchor slip, and gate ZUPT by a measured pad displacement instead of the known schedule (CTU robot, §3.1). **Done as a toy:** [`inchworm_slip_gate_ekf.py` and doc §6](https://github.com/huynhthaihoa/state-estimation-simulations/blob/main/docs/filtering/inchworm_zupt_ekf.md#6-side-extension-anchor-slip-and-a-measured-gate). In it the schedule alone is badly overconfident during slip (slip-window NEES about 47), a sensor veto on top of the schedule removes most of that (about 3.5), and a sensor-only gate leaks at the ends of each extend phase. A real pad sensor reads only while its pad is on the ground, which matches the schedule-and-sensor policy, not the sensor-only ones (my reading, not the authors').
+Not a new doc but an extension of `inchworm_zupt_ekf.md` / `inchworm_zupt_zaru_ekf.py`: add anchor slip, and gate ZUPT by a measured pad displacement instead of the known schedule (CTU robot, §3.1). **Done as a toy:** [`inchworm_slip_gate_ekf.py` and doc §6](https://github.com/huynhthaihoa/state-estimation-simulations/blob/main/docs/filtering/inchworm_zupt_ekf.md#6-side-extension-anchor-slip-and-a-measured-gate). In it the schedule alone is badly overconfident during slip (slip-window NEES about 47), a sensor veto on top of the schedule removes most of that (about 3.5), and a sensor-only gate leaks at the ends of each extend phase. A real pad sensor reads only while its pad is on the ground, which matches the schedule-and-sensor policy, not the sensor-only ones (my reading, not the authors'). **Follow-up:** [`inchworm_slip_imm.md`](https://github.com/huynhthaihoa/state-estimation-simulations/blob/main/docs/filtering/inchworm_slip_imm.md) replaces the hard gate with a mode probability (results in §2.3).
 
 ## 5. To check later
 
@@ -348,7 +357,7 @@ Not a new doc but an extension of `inchworm_zupt_ekf.md` / `inchworm_zupt_zaru_e
 - Aerial manipulation survey: <https://arxiv.org/pdf/2607.04719>
 - Biologically inspired perching: <https://mountainscholar.org/items/b716c1aa-2fd1-44fa-a9a0-92c394c4cb9d>
 - Pham, S. B. (2025), *Design of Motion Strategies for a Magnetic Climbing Robot*, bachelor's thesis, CTU Prague (MinchW): <https://dspace.cvut.cz/handle/10467/125770>
-- Zhang, Huang & Sun (2022), *Localization of Wall Climbing Robot on Cylinder-Shaped Steel*, ICMAT 2022, 292-303: <https://doi.org/10.3233/ATDE221179>
+- Zhang, Huang & Sun (2022), *Localization of Wall Climbing Robot on Cylinder-Shaped Steel*, in J. Xu (Ed.), *Mechatronics and Automation Technology*, pp. 292-303, IOS Press: <https://doi.org/10.3233/ATDE221179>
 - Climbing detachment control: <https://www.mdpi.com/2076-3417/11/13/5860/xml>
 - SFU MENRVA climbing robots: <https://www.sfu.ca/menrva/some-projects/past-research-projects/climbing-robots.html>
 - CTU Computational Robotics Lab robots: <https://comrob.fel.cvut.cz/robots/>

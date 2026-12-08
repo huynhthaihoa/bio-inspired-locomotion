@@ -8,8 +8,9 @@ It builds on the docs and simulations of [`state-estimation-simulations`](https:
 
 | File | What it is |
 | --- | --- |
-| [study-guide-hybrid-locomotion.md](study-guide-hybrid-locomotion.md) | How to read the locomotion docs of `state-estimation-simulations`: a "what switches?" frame, one mental picture per doc with one or two GIFs, experiments to predict then run, reading habits. |
-| [literature-review-other-locomotion.md](literature-review-other-locomotion.md) | First-pass literature review of locomotion types **not yet** in that repo (hopping, biped, wheel-legged, snake, flapping, CPG phase, fish, perching, climbing), with evidence levels (read vs snippet), corrected claims and a to-check list. One GIF per type. |
+| [study-guide-hybrid-locomotion.md](study-guide-hybrid-locomotion.md) | How to read the locomotion docs of `state-estimation-simulations`: a "what switches?" frame, one mental picture per doc (most with a GIF), experiments to predict then run, reading habits. |
+| [literature-review-other-locomotion.md](literature-review-other-locomotion.md) | First-pass literature review of locomotion types that were **not** in that repo when it was written, 2026-10-19 (hopping, biped, wheel-legged, snake, flapping, CPG phase, fish, perching, climbing; gait-phase estimation has been added there since), with evidence levels (read vs snippet), corrected claims and a to-check list. One GIF per type. |
+| [cpg.md](cpg.md) | Central pattern generators (CPGs) from scratch: the oscillator, coupling and feedback, gait phase, and why they matter for the simulations. |
 | [figures/](figures/) | The GIFs and the scripts that make them. |
 
 ## Figures
@@ -32,7 +33,7 @@ uv sync
 
 Already cloned without `--recurse-submodules`? Run `git submodule update --init`.
 
-The submodule in `third_party/state-estimation-simulations` is **pinned to a commit** (the one the GIFs were generated from). To bump it: `git submodule update --remote third_party/state-estimation-simulations`, regenerate the eleven simulation GIFs, and commit the new pin together with them. The study guide's experiments run inside that folder (it has its own `pyproject.toml`).
+The submodule in `third_party/state-estimation-simulations` is **pinned to a commit**. The GIFs were generated at earlier pins; the last bump (`406d5c4` to `95cf6db`) does not change what the script renders, so they were not regenerated. To bump it: `git submodule update --remote third_party/state-estimation-simulations`, regenerate the eleven simulation GIFs if their motion changed, and commit the new pin together with them. The study guide's experiments run inside that folder (it has its own `pyproject.toml`).
 
 ## Regenerate the GIFs
 
